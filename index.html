@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Fitness IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#050912;--panel:#0b1426;--panel2:#101c36;--line:rgba(255,255,255,.16);--tx:#f4f7fc;--mut:#9eabc6;--blue:#3b73ff;--g:#2fd37a;--y:#ffb020;--r:#ff4d4d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.app{max-width:480px;margin:0 auto;padding:18px 18px 96px}
+h1{font-size:22px;margin:0;letter-spacing:.02em}
+h2{font-size:18px;margin:22px 0 10px}
+.top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:12px}
+.top span{color:var(--mut);font-size:13px}
+.screen{display:none}.screen.on{display:block}
+.box{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:14px;margin-top:12px}
+.big{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.mut{color:var(--mut);font-size:13px}
+.bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .4s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+button,select,input{font:inherit;color:var(--tx)}
+.btn{background:var(--blue);border:0;border-radius:8px;padding:12px 16px;font-weight:600;width:100%;margin-top:12px;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn:focus-visible,.chip:focus-visible,.st:focus-visible,nav button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:20px;padding:8px 14px;cursor:pointer}
+.chip.on{background:var(--blue);border-color:var(--blue)}
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.st{background:var(--panel2);border:1px solid var(--line);width:34px;height:34px;border-radius:8px;font-size:18px;cursor:pointer}
+.qty{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.plate{display:block;margin:0 auto;width:170px;height:170px}
+.cam{background:#02050b;border:1px solid var(--line);border-radius:10px;position:relative;overflow:hidden}
+.cam svg{display:block;width:100%;height:auto}
+.tag{position:absolute;top:8px;left:10px;right:10px;z-index:2;font-size:12px;color:var(--mut)}.cam{aspect-ratio:11/15}.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.cam svg{position:relative;height:100%}
+.fb{font-weight:600;margin-top:10px;min-height:44px}
+.stat{display:flex;gap:18px;margin-top:6px}
+.stat div{flex:1}
+label{display:block;margin-top:12px;color:var(--mut);font-size:13px}
+input,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:4px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:10px 0;font-size:13px;cursor:pointer}
+nav button.on{color:#fff;border-top:2px solid var(--blue);margin-top:-9px;padding-top:11px}
+ol{padding-left:20px;margin:6px 0 0}
+li{padding:6px 0}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+body{background:radial-gradient(120% 60% at 50% -10%,#10265a 0,#050912 60%) fixed,#050912}
+h1,h2,.big{font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif}
+h1{font-size:24px;letter-spacing:.04em;background:linear-gradient(90deg,#fff,#7fa6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.box{border-radius:16px;background:linear-gradient(160deg,rgba(24,40,78,.75),rgba(9,17,36,.85));border-color:rgba(120,160,255,.22);box-shadow:0 8px 30px rgba(20,60,160,.18)}
+.btn{border-radius:12px;background:linear-gradient(135deg,#3b73ff,#6a4dff);box-shadow:0 6px 20px rgba(59,115,255,.35)}
+.btn.ghost{background:rgba(255,255,255,.04);box-shadow:none}
+.bar{height:6px}.bar i{background:linear-gradient(90deg,#3b73ff,#5ee0ff)}
+.cam{border-radius:16px;border-color:rgba(120,160,255,.35);box-shadow:inset 0 0 40px rgba(59,115,255,.15)}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));border:1px solid rgba(120,160,255,.25);border-radius:20px;background:rgba(9,17,36,.82);backdrop-filter:blur(14px);padding:6px}
+nav button{border-radius:14px;font-size:12px}
+nav button.on{border-top:0;margin:0;padding:10px 0;background:rgba(59,115,255,.28);color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.cal span{text-align:center;color:var(--mut);font-size:12px}
+.d{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13px;cursor:pointer;padding:0}
+.d.g{background:#2fd37a;color:#04210f;border-color:transparent;font-weight:700}
+.d.y{background:#ffd23f;color:#2b2100;border-color:transparent;font-weight:700}
+.d.o{background:#ff8a2b;color:#2b1100;border-color:transparent;font-weight:700}
+.d.r{background:#ff4d4d;color:#2a0505;border-color:transparent;font-weight:700}
+.d.today{outline:2px solid #fff;outline-offset:1px}
+.d.sel{box-shadow:0 0 0 3px rgba(59,115,255,.9)}
+.d:focus-visible{outline:2px solid #fff}
+.d.fk{position:relative}.d.fk::after{content:"";position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2px;border-radius:50%;background:#5ee0ff;box-shadow:0 0 0 1px #050912}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:12px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1 id="nm">ForjIA</h1><span>Versión de prueba</span></div>
+
+  <section class="screen on" id="s0">
+    <h2>Hoy</h2>
+    <div class="box">
+      <div class="mut">Calorías consumidas</div>
+      <div class="big"><span id="k">0</span> <span class="mut">/ <span id="kt">0</span> kcal</span></div>
+      <div class="bar"><i id="kb"></i></div>
+      <div class="mut">Proteína <span id="pv">0</span> / <span id="pt">0</span> g</div><div class="bar"><i id="pb"></i></div>
+      <div class="mut">Carbohidratos <span id="cv">0</span> / <span id="ct">0</span> g</div><div class="bar"><i id="cb"></i></div>
+      <div class="mut">Grasas <span id="fv">0</span> / <span id="ft">0</span> g</div><div class="bar" style="margin-bottom:0"><i id="fb2"></i></div>
+    </div>
+    <div class="box"><b>Qué hacer ahora</b><div class="mut" id="tip">Sube una foto de tu primera comida para empezar el día.</div></div>
+    <button class="btn" data-go="1">Registrar comida con foto</button>
+  </section>
+
+  <section class="screen" id="s1">
+    <h2>Comida</h2>
+    <div class="box">
+      <input id="photo" type="file" accept="image/*" capture="environment" hidden><button class="btn ghost" id="shot" style="margin:0 0 12px">Tomar o subir foto del plato</button><img id="pimg" alt="Tu foto del plato" hidden style="width:100%;border-radius:8px;margin-bottom:8px"><svg id="plsvg" class="plate" viewBox="0 0 170 170" role="img" aria-label="Plato fotografiado con arroz, carne y tomate">
+        <circle cx="85" cy="85" r="80" fill="#0e1830" stroke="#fff" stroke-opacity=".35"/>
+        <ellipse cx="62" cy="78" rx="34" ry="28" fill="#e9eefb" opacity=".9"/>
+        <ellipse cx="112" cy="70" rx="24" ry="20" fill="#8a4b3c"/>
+        <circle cx="92" cy="116" r="14" fill="#e0483d"/><circle cx="116" cy="112" r="10" fill="#e0483d"/>
+        <rect x="52" y="52" width="48" height="2" fill="none"/>
+      </svg>
+      <div class="mut" id="pmsg" style="text-align:center;margin-top:8px">Ejemplo con 3 alimentos. Sube una foto y corrige los gramos si hace falta.</div>
+    </div>
+    <div class="box" id="list"></div>
+    <div class="box">
+      <div class="row"><b>Total del plato</b><b><span id="mk">0</span> kcal</b></div>
+      <div class="mut">Proteína <span id="mp">0</span> g · Carbohidratos <span id="mc">0</span> g · Grasas <span id="mf">0</span> g</div>
+      <div id="vd" style="margin-top:10px"></div>
+      <div class="mut" style="margin-top:8px">Estimación con margen de error de 15 a 25 %. Por eso puedes editarla.</div>
+    </div>
+    <button class="btn" id="add">Agregar al día</button>
+  </section>
+
+  <section class="screen" id="s2">
+    <h2>Entrenar</h2>
+    <div class="chips" id="exs" style="margin:0 0 8px"><button class="chip on" data-x="sq">Sentadilla</button><button class="chip" data-x="pu">Flexiones</button><button class="chip" data-x="pk">Plancha</button></div><div class="mut" id="exh" style="margin-bottom:10px"></div>
+    <div class="cam">
+      <video id="vid" autoplay playsinline muted style="display:none"></video><span class="tag" id="tg">Demo de cámara · sentadilla de lado</span>
+      <svg viewBox="0 0 220 300" id="sk" role="img" aria-label="Esqueleto de postura"></svg>
+    </div>
+    <button class="btn ghost" id="cam" style="margin:0 0 4px">Activar cámara</button>
+    <div class="chips" id="modes">
+      <button class="chip on" data-m="good">Bien hecha</button>
+      <button class="chip" data-m="mid">Casi</button>
+      <button class="chip" data-m="bad">Mal hecha</button>
+    </div>
+    <div class="fb" id="fbk"></div>
+    <div class="stat"><div><div class="mut">Repeticiones</div><div class="big" id="reps">0</div></div><div><div class="mut">Técnica</div><div class="big" id="sc">100</div></div></div>
+
+    <button class="btn" id="fin">Terminar y guardar sesión</button><div class="mut" id="finm" style="margin-top:8px"></div>
+    <h2>Tu entrenamiento de hoy</h2>
+    <div class="mut">¿Cuánto tiempo tienes?</div>
+    <div class="chips" id="times">
+      <button class="chip" data-t="60">1 hora</button>
+      <button class="chip on" data-t="90">1 h 30 min</button>
+      <button class="chip" data-t="120">2 horas</button>
+    </div>
+    <div class="box"><div id="routine"></div></div>
+  </section>
+
+  <section class="screen" id="s5">
+    <h2>Entrenar en casa</h2>
+    <div class="box"><b>Tus equipos</b><div class="mut">Sube una foto de cada equipo o de tu zona de entrenamiento, o agrégalos a mano.</div>
+      <input id="eqf" type="file" accept="image/*" capture="environment" hidden multiple>
+      <button class="btn ghost" id="eqb">Agregar foto de equipos</button>
+      <div class="chips" id="eql"></div><div class="mut" id="eqm" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:8px"><input id="eqt" placeholder="Ej. mancuernas de 10 kg" style="margin:0"><button class="st" id="eqa" aria-label="Agregar equipo">+</button></div>
+    </div>
+    <button class="btn" id="gen">Crear rutina de hoy</button>
+    <div class="box" id="rt" style="display:none"></div>
+    <div class="box" id="fbx" style="display:none"><b>¿Cómo te sentiste?</b>
+      <div class="chips" id="fbc"><button class="chip" data-l="facil">Muy fácil</button><button class="chip" data-l="bien">Bien</button><button class="chip" data-l="duro">Muy duro</button><button class="chip" data-l="dolor">Con dolor</button></div>
+      <textarea id="fbt" rows="3" placeholder="Cuéntame: en la flexión 10 ya no pude más, me dolió el hombro…" style="width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px;color:var(--tx);font:inherit"></textarea>
+      <button class="btn" id="fbs">Guardar comentario</button><div class="mut" id="fbm" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="s4">
+    <h2>Progreso</h2>
+    <div class="box">
+      <div class="row"><button class="st" id="pm" aria-label="Mes anterior">‹</button><b id="mt"></b><button class="st" id="nm2" aria-label="Mes siguiente">›</button></div>
+      <div class="cal" id="cal"></div>
+      <div class="leg"><span><i style="background:#2fd37a"></i>Excelente (85 o más)</span><span><i style="background:#ffd23f"></i>Bien (70 a 84)</span><span><i style="background:#ff8a2b"></i>Regular (50 a 69)</span><span><i style="background:#ff4d4d"></i>Mejorar (menos de 50)</span></div>
+    </div>
+    <div class="box" id="dd">Toca un día para ver el detalle.</div>
+    <div class="box"><b>Peso</b><div class="row" style="margin-top:8px"><input id="wi" type="number" step="0.1" inputmode="decimal" placeholder="Peso de hoy (kg)" style="margin:0"><button class="btn" id="wb" style="margin:0;width:auto;white-space:nowrap">Guardar</button></div><svg id="wc" viewBox="0 0 300 90" style="width:100%;margin-top:10px" role="img" aria-label="Evolución del peso"></svg><div class="mut" id="wd"></div></div>
+    <div class="box"><b>Resumen del mes</b><div class="stat"><div><div class="mut">Sesiones</div><div class="big" id="ms">0</div></div><div><div class="mut">Técnica promedio</div><div class="big" id="ma">0</div></div><div><div class="mut">Horas</div><div class="big" id="mh">0</div></div></div><div class="mut" id="mc2" style="margin-top:8px"></div></div>
+    <div class="mut">Mientras no guardes sesiones propias, ves datos de ejemplo. El punto celeste marca los días con comida registrada.</div>
+  </section>
+
+  <section class="screen" id="s3">
+    <h2>Perfil</h2>
+    <div class="box">
+      <label>Nombre<input id="nom" type="text" autocomplete="name"></label>
+      <label>Correo<input id="mail" type="email" autocomplete="email"></label>
+      <label>Sexo<select id="sex"><option value="m">Hombre</option><option value="f">Mujer</option></select></label>
+      <label>Peso (kg)<input id="w" type="number" value="75" inputmode="numeric"></label>
+      <label>Estatura (cm)<input id="h" type="number" value="175" inputmode="numeric"></label>
+      <label>Edad<input id="a" type="number" value="26" inputmode="numeric"></label>
+      <label>Objetivo<select id="goal"><option value="baj">Bajar grasa</option><option value="mant" selected>Mantener</option><option value="sub">Ganar músculo</option></select></label>
+      <label>Meta de peso (kg a bajar o subir)<input id="kg" type="number" value="10" inputmode="decimal"></label>
+      <label>Plazo (meses)<input id="mo" type="number" value="3" inputmode="decimal"></label>
+      <label>Dificultad<select id="dif"><option value="1">Principiante</option><option value="2" selected>Intermedio</option><option value="3">Avanzado</option></select></label>
+      <label>Días de entrenamiento por semana<select id="dy"><option>3</option><option selected>4</option><option>5</option></select></label>
+      <button class="btn" id="save">Crear mi perfil y mi plan</button>
+      <div class="mut" id="saved" style="margin-top:8px"></div>
+    </div>
+    <div class="box"><div class="mut">Tu meta diaria calculada</div><div class="big"><span id="pk">0</span> <span class="mut">kcal</span></div></div>
+    <div class="box" id="plan"></div>
+  </section>
+</div>
+
+<nav>
+  <button class="on" data-go="0">Hoy</button>
+  <button data-go="1">Comida</button>
+  <button data-go="2">Entrenar</button>
+  <button data-go="5">Casa</button>
+  <button data-go="4">Progreso</button>
+  <button data-go="3">Perfil</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const eaten={k:0,p:0,c:0,f:0};
+const food=[{n:"Arroz cocido",g:180,k:130,p:2.7,c:28,f:.3},{n:"Carne de vacuno",g:120,k:250,p:26,c:0,f:15},{n:"Tomate",g:80,k:18,p:.9,c:3.9,f:.2}];
+function target(){
+  const w=+$("w").value||70,h=+$("h").value||170,a=+$("a").value||25;
+  const bmr=10*w+6.25*h-5*a+($("sex").value==="m"?5:-161);
+  const g=$("goal").value;
+  const kg=+$("kg").value||0,mo=+$("mo").value||3,td=bmr*1.5,def=Math.min(td*.25,kg*7700/(mo*30));const k=Math.round(g==="baj"?td-def:g==="sub"?td+Math.min(400,td*.15):td);
+  const p=Math.round(2*w),f=Math.round(.9*w),c=Math.max(0,Math.round((k-p*4-f*9)/4));
+  return{k,p,c,f};
+}
+function renderDay(){
+  const t=target();
+  $("kt").textContent=t.k;$("pt").textContent=t.p;$("ct").textContent=t.c;$("ft").textContent=t.f;$("pk").textContent=t.k;
+  $("k").textContent=Math.round(eaten.k);$("pv").textContent=Math.round(eaten.p);$("cv").textContent=Math.round(eaten.c);$("fv").textContent=Math.round(eaten.f);
+  const pc=(v,m)=>Math.min(100,v/m*100)+"%";
+  $("kb").style.width=pc(eaten.k,t.k);$("pb").style.width=pc(eaten.p,t.p);$("cb").style.width=pc(eaten.c,t.c);$("fb2").style.width=pc(eaten.f,t.f);
+  if(eaten.k>0){
+    const left=Math.max(0,t.p-eaten.p);
+    $("tip").textContent=left>20?"Te faltan "+Math.round(left)+" g de proteína. Suma una fuente magra en la próxima comida.":"Vas muy bien con la proteína de hoy.";
+  }
+}
+function tot(){return food.reduce((s,x)=>{const r=x.g/100;s.k+=x.k*r;s.p+=x.p*r;s.c+=x.c*r;s.f+=x.f*r;return s},{k:0,p:0,c:0,f:0})}
+function renderFood(){
+  $("list").innerHTML=food.map((x,i)=>`<div class="item"><div><b>${x.n}</b><div class="mut">${Math.round(x.k*x.g/100)} kcal</div></div><div class="qty"><button class="st" data-i="${i}" data-d="-10" aria-label="Menos ${x.n}">−</button><span>${x.g} g</span><button class="st" data-i="${i}" data-d="10" aria-label="Más ${x.n}">+</button></div></div>`).join("");
+  const s=tot(),t=target();
+  $("mk").textContent=Math.round(s.k);$("mp").textContent=Math.round(s.p);$("mc").textContent=Math.round(s.c);$("mf").textContent=Math.round(s.f);
+  const share=Math.round(s.k/t.k*100);
+  let v="Aporta "+share+" % de tu meta diaria. ";
+  v+=s.p>=.25*t.p?"Buena cantidad de proteína. ":"Le falta proteína. ";
+  v+=s.f>.4*t.f?"Algo alto en grasas. Cuida el resto del día.":"Grasas en un rango adecuado.";
+  $("vd").textContent=v;
+}
+$("list").addEventListener("click",e=>{const b=e.target.closest(".st");if(!b)return;const x=food[+b.dataset.i];x.g=Math.max(0,x.g+ +b.dataset.d);renderFood()});
+$("add").onclick=()=>{const s=tot();eaten.k+=s.k;eaten.p+=s.p;eaten.c+=s.c;eaten.f+=s.f;const tk=key(today.getFullYear(),today.getMonth(),today.getDate());fl[tk]=Math.round((fl[tk]||0)+s.k);try{localStorage.setItem("pfl",JSON.stringify(fl))}catch(e){}renderDay();calR();go(0)};
+
+function go(n){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s"+n));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",+b.dataset.go===n));
+  if(n===1)renderFood();
+  window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(+b.dataset.go)});
+["w","h","a","sex","goal","kg","mo","dif","dy"].forEach(id=>$(id).addEventListener("input",()=>{renderDay();renderFood();plan()}));
+
+/* Postura */
+let mode="good",ph=0,last=0,reps=0;
+const COL={good:"#2fd37a",mid:"#ffb020",bad:"#ff4d4d"};
+const MSG={good:"Excelente: espalda neutra y profundidad correcta.",mid:"Casi: baja un poco más y mantén el pecho arriba.",bad:"Cuidado: espalda muy inclinada. Sube el pecho y reduce la carga."};
+const SCORE={good:96,mid:72,bad:38};
+const L=(a,b,t)=>a+(b-a)*t;
+function draw(t){
+  const d=t*(mode==="mid"?.55:1);
+  const ankle=[110,270],knee=[L(110,150,d),L(200,205,d)],hip=[L(110,82,d),L(130,198,d)];
+  const ang=(mode==="bad"?75:40)*d*Math.PI/180;
+  const sh=[hip[0]+70*Math.sin(ang),hip[1]-70*Math.cos(ang)];
+  const hd=[sh[0]+30*Math.sin(ang+.1),sh[1]-30*Math.cos(ang+.1)];
+  const hand=[sh[0]+30,sh[1]+26];
+  const c=COL[mode];
+  const seg=(a,b)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+  const dot=p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#050912" stroke="${c}" stroke-width="3"/>`;
+  const pts=[ankle,knee,hip,sh,hd,hand];
+  $("sk").innerHTML=`<line x1="20" y1="278" x2="200" y2="278" stroke="#fff" stroke-opacity=".25"/>`+seg(ankle,knee)+seg(knee,hip)+seg(hip,sh)+seg(sh,hd)+seg(sh,hand)+pts.map(dot).join("");
+}
+function loop(ts){if(live){last=ts;requestAnimationFrame(loop);return}
+  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  ph+=dt*2.2;
+  const r=Math.floor(ph/(2*Math.PI));
+  if(r!==reps){reps=r;$("reps").textContent=reps;if(!t0)t0=Date.now();ses.push(SCORE[mode])}
+  draw((1-Math.cos(ph))/2);
+  requestAnimationFrame(loop);
+}
+function setMode(m){
+  mode=m;$("fbk").textContent=MSG[m];$("fbk").style.color=COL[m];$("sc").textContent=SCORE[m];$("sc").style.color=COL[m];
+  document.querySelectorAll("#modes .chip").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
+}
+$("modes").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b)setMode(b.dataset.m)});
+setMode("good");
+
+/* Rutina */
+const EX=[["Sentadilla","4 × 8"],["Press de banca","4 × 8"],["Peso muerto rumano","3 × 10"],["Remo con barra","3 × 10"],["Press militar","3 × 10"],["Prensa de piernas","3 × 12"],["Curl de bíceps","3 × 12"],["Extensión de tríceps","3 × 12"],["Plancha","3 × 45 s"]];
+function routine(min){
+  const n=min===60?5:min===90?7:9;
+  $("routine").innerHTML=`<div class="mut">${n} ejercicios según tu tiempo disponible</div><ol>`+EX.slice(0,n).map(e=>`<li><b>${e[0]}</b> <span class="mut">${e[1]}</span></li>`).join("")+"</ol>";
+}
+$("times").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;document.querySelectorAll("#times .chip").forEach(x=>x.classList.toggle("on",x===b));routine(+b.dataset.t)});
+function plan(){
+ const w=+$("w").value||70,kg=+$("kg").value||0,mo=+$("mo").value||3,g=$("goal").value,dy=+$("dy").value,df=+$("dif").value,t=target();
+ const rate=kg/(mo*4.33),pct=rate/w*100;
+ let m="Objetivo de mantenimiento: lo importante es la constancia y progresar en fuerza.";
+ if(g==="baj")m=pct<=.5?"Ritmo realista y sostenible.":pct<=1?"Ritmo exigente pero posible: pide constancia en comida y entrenamiento.":"Ritmo demasiado agresivo. Mejor alarga el plazo a "+Math.ceil(kg/(w*.01)/4.33)+" meses o más.";
+ if(g==="sub")m=kg/mo<=1?"Ritmo realista para ganar músculo.":"Ganar más de 1 kg de músculo al mes es poco probable. Considera más plazo.";
+ const S={3:["Cuerpo completo A","Cuerpo completo B","Cuerpo completo C"],4:["Torso","Pierna","Torso","Pierna"],5:["Empuje","Tirón","Pierna","Torso","Pierna"]}[dy];
+ const sets=df+2,reps=g==="sub"?"6-10":"8-12";
+ $("plan").innerHTML=`<b>Tu plan personalizado</b><div class="mut" style="margin-top:4px">${kg} kg en ${mo} meses = ${rate.toFixed(2).replace(".",",")} kg por semana. ${m}</div><div style="margin-top:10px">Comer: <b>${t.k} kcal</b> al día, con ${t.p} g de proteína.</div><ol>`+S.map(d=>`<li><b>${d}</b> <span class="mut">${sets} series por ejercicio, ${reps} repeticiones</span></li>`).join("")+`</ol>`+(g==="baj"?`<div class="mut">Suma 2 sesiones de cardio de 30 minutos por semana.</div>`:"");
+}
+const KS=["nom","mail","w","h","a","sex","goal","kg","mo","dif","dy"];
+try{const s=JSON.parse(localStorage.getItem("pf")||"null");if(s){KS.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});$("saved").textContent="Perfil de "+s.nom}}catch(e){}
+$("save").onclick=()=>{const s={};KS.forEach(k=>s[k]=$(k).value);if(!s.nom){$("saved").textContent="Escribe tu nombre para crear el perfil.";return}try{localStorage.setItem("pf",JSON.stringify(s))}catch(e){}$("saved").textContent="Perfil creado. Hola, "+s.nom+".";renderDay();plan()};
+$("shot").onclick=()=>$("photo").click();
+function toB64(f){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8).split(",")[1])};im.onerror=rej;im.src=URL.createObjectURL(f)})}
+$("photo").onchange=async e=>{const f=e.target.files[0];if(!f)return;const im=$("pimg");im.src=URL.createObjectURL(f);im.hidden=false;$("plsvg").style.display="none";$("pmsg").textContent="Analizando la foto con IA…";try{const r=await fetch("/.netlify/functions/analyze-food",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:await toB64(f)})});if(!r.ok)throw 0;const j=await r.json();if(!j.items||!j.items.length)throw 0;food.length=0;j.items.forEach(x=>food.push({n:x.name,g:Math.round(x.grams),k:x.kcal_100g,p:x.protein_100g,c:x.carbs_100g,f:x.fat_100g}));$("pmsg").textContent="Detectamos "+food.length+" alimentos. Corrige los gramos si hace falta."}catch(err){$("pmsg").textContent="No se pudo analizar la foto (se muestra un ejemplo). Revisa que la función y la clave estén configuradas."}renderFood()};
+$("cam").onclick=async()=>{const v=$("vid");if(live){live=false;v.srcObject.getTracks().forEach(t=>t.stop());v.srcObject=null;v.style.display="none";$("cam").textContent="Activar cámara";$("tg").textContent="Cámara apagada";$("modes").style.display="";$("sk").setAttribute("viewBox","0 0 220 300");$("sk").parentElement.style.aspectRatio="11/15";return}
+try{$("tg").textContent="Abriendo cámara…";const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});v.srcObject=s;v.style.display="block";await v.play();live=true;$("modes").style.display="none";$("cam").textContent="Apagar cámara";$("sk").innerHTML="";$("tg").textContent="Cargando detector de postura…";await startPose(v);$("tg").textContent="Detectando tu postura en vivo"}catch(e){live=false;$("tg").textContent="No se pudo iniciar la cámara o el detector. Revisa permisos y conexión."}};
+let ses=[],t0=0;const logs={},vm=new Date(),today=new Date();vm.setDate(1);
+const key=(y,m,d)=>y+"-"+(m+1)+"-"+d,lv=s=>s>=85?"g":s>=70?"y":s>=50?"o":"r";
+const COLS={g:"Excelente",y:"Bien",o:"Regular",r:"Mejorar"},CH={g:"#2fd37a",y:"#ffd23f",o:"#ff8a2b",r:"#ff4d4d"};
+(function(){let x=7;for(let d=1;d<today.getDate();d++){x=(x*37+11)%97;if(x%3===0)continue;logs[key(today.getFullYear(),today.getMonth(),d)]={s:[96,88,78,66,45,92][x%6],r:8+x%8,m:45+x%40,demo:1}}})();
+try{Object.assign(logs,JSON.parse(localStorage.getItem("pl")||"{}"))}catch(e){}
+const fl={},wl={};
+(function(){let x=7;const w0=+$("w").value||75,n=today.getDate(),Y=today.getFullYear(),M=today.getMonth();for(let d=1;d<n;d++){x=(x*37+11)%97;if(x%3===0)continue;fl[key(Y,M,d)]=2000+(x%7)*70-200;if(d%3===1)wl[key(Y,M,d)]=+(w0+2.4-d*2.4/n).toFixed(1)}})();
+try{Object.assign(fl,JSON.parse(localStorage.getItem("pfl")||"{}"));Object.assign(wl,JSON.parse(localStorage.getItem("pwl")||"{}"))}catch(e){}
+function wch(){const e=Object.keys(wl).map(k=>{const[y,m,d]=k.split("-").map(Number);return{t:new Date(y,m-1,d).getTime(),v:wl[k]}}).sort((a,b)=>a.t-b.t);
+ if(e.length<2){$("wc").innerHTML="";$("wd").textContent="Guarda al menos dos pesos para ver tu evolución.";return}
+ const mn=Math.min(...e.map(p=>p.v))-.5,mx=Math.max(...e.map(p=>p.v))+.5,X=i=>10+i*(280/(e.length-1)),Y=v=>80-(v-mn)/(mx-mn)*70;
+ $("wc").innerHTML=`<polyline fill="none" stroke="#5ee0ff" stroke-width="2.5" points="${e.map((p,i)=>X(i)+","+Y(p.v)).join(" ")}"/>`+e.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="3" fill="#3b73ff"/>`).join("");
+ const dl=e[e.length-1].v-e[0].v;$("wd").textContent="Último: "+e[e.length-1].v+" kg. Cambio total: "+(dl>0?"+":"")+dl.toFixed(1).replace(".",",")+" kg."}
+$("wb").onclick=()=>{const v=+$("wi").value;if(!v)return;wl[key(today.getFullYear(),today.getMonth(),today.getDate())]=v;try{localStorage.setItem("pwl",JSON.stringify(wl))}catch(e){}$("w").value=v;$("wi").value="";renderDay();plan();calR()};
+$("cal").addEventListener("click",e=>{const b=e.target.closest(".d");if(!b)return;const k=key(vm.getFullYear(),vm.getMonth(),+b.dataset.d),l=logs[k],f=fl[k],w=wl[k],t=target();let h="";if(l&&l.m)h+=`<div class="mut">Entrenamiento: ${l.m} min</div>`;if(f)h+=`<div class="mut">Comida: ${f} kcal de ${t.k} (${Math.round(f/t.k*100)} %)</div>`;if(w)h+=`<div class="mut">Peso: ${w} kg</div>`;$("dd").insertAdjacentHTML("beforeend",h)});
+function calR(){
+ const y=vm.getFullYear(),m=vm.getMonth(),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7;
+ $("mt").textContent=vm.toLocaleDateString("es-CL",{month:"long",year:"numeric"});
+ let h=["L","M","M","J","V","S","D"].map(x=>`<span>${x}</span>`).join("")+"<span></span>".repeat(off),tot=0,cnt=0,mins=0;
+ for(let d=1;d<=n;d++){const l=logs[key(y,m,d)],c=l?lv(l.s):"",t=(y===today.getFullYear()&&m===today.getMonth()&&d===today.getDate())?" today":"";if(l){tot+=l.s;cnt++;mins+=l.m||0}h+=`<button class="d ${c}${t}${fl[key(y,m,d)]?" fk":""}" data-d="${d}" aria-label="Día ${d}">${d}</button>`}
+ $("cal").innerHTML=h;$("ms").textContent=cnt;$("mh").textContent=(mins/60).toFixed(1).replace(".",",")+" h";wch();
+ const a=cnt?Math.round(tot/cnt):0;$("ma").textContent=cnt?a:"–";$("ma").style.color=cnt?CH[lv(a)]:"";
+ $("mc2").textContent=cnt?"Promedio del mes: "+COLS[lv(a)].toLowerCase()+".":"Aún no hay sesiones este mes.";
+}
+$("cal").addEventListener("click",e=>{const b=e.target.closest(".d");if(!b)return;const l=logs[key(vm.getFullYear(),vm.getMonth(),+b.dataset.d)];document.querySelectorAll(".d").forEach(x=>x.classList.toggle("sel",x===b));$("dd").innerHTML=l?`<b>Día ${b.dataset.d}</b><div class="big" style="color:${CH[lv(l.s)]}">${l.s}</div><div class="mut">Técnica ${COLS[lv(l.s)].toLowerCase()}, ${l.r} repeticiones analizadas${l.demo?" (ejemplo)":""}</div>`:`<b>Día ${b.dataset.d}</b><div class="mut">Sin sesión registrada.</div>`});
+$("pm").onclick=()=>{vm.setMonth(vm.getMonth()-1);calR()};$("nm2").onclick=()=>{vm.setMonth(vm.getMonth()+1);calR()};
+$("fin").onclick=()=>{if(!ses.length){$("finm").textContent="Haz al menos una repetición antes de guardar.";return}const avg=Math.round(ses.reduce((a,b)=>a+b,0)/ses.length),k=key(today.getFullYear(),today.getMonth(),today.getDate());logs[k]={s:avg,r:ses.length,m:Math.max(1,Math.round((Date.now()-t0)/60000))};try{const real=JSON.parse(localStorage.getItem("pl")||"{}");real[k]=logs[k];localStorage.setItem("pl",JSON.stringify(real))}catch(e){}$("finm").textContent="Sesión guardada: técnica "+avg+" ("+COLS[lv(avg)].toLowerCase()+"). Míralo en Progreso.";ses=[];t0=0;ph=0;reps=0;$("reps").textContent=0;calR()};
+let live=false,ex="sq",st="up",mn=999,mx=0,lastS=null,lastT=0,pl=null;
+const EXH={sq:"Pon el celular de lado, a un par de metros, con todo tu cuerpo a la vista.",pu:"Pon el celular de lado, a ras de suelo, con todo tu cuerpo a la vista.",pk:"Pon el celular de lado, a ras de suelo. Mantén el cuerpo recto."};
+$("exh").textContent=EXH.sq;
+$("exs").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;ex=b.dataset.x;st="up";mn=999;mx=0;lastS=null;document.querySelectorAll("#exs .chip").forEach(x=>x.classList.toggle("on",x===b));$("exh").textContent=EXH[ex]});
+const ang=(a,b,c)=>{const r=Math.atan2(c.y-b.y,c.x-b.x)-Math.atan2(a.y-b.y,a.x-b.x);const d=Math.abs(r*180/Math.PI);return d>180?360-d:d};
+function rep(sc,tip){if(!t0)t0=Date.now();ses.push(sc);reps++;lastS=sc;$("reps").textContent=reps;$("sc").textContent=sc;$("sc").style.color=CH[lv(sc)];$("fbk").textContent=COLS[lv(sc)]+(tip.trim()?": "+tip.trim():": técnica sólida.");$("fbk").style.color=CH[lv(sc)]}
+function pose(P,vis){
+ const S=vis.L>=vis.R?[11,13,15,23,25,27]:[12,14,16,24,26,28],[sh,el,wr,hp,kn,an]=S.map(i=>P[i]);
+ if(Math.max(vis.L,vis.R)<.5)return{msg:"Ponte de lado y que se vea todo tu cuerpo.",c:"o"};
+ if(ex==="sq"){const k=ang(hp,kn,an),t=Math.abs(Math.atan2(sh.x-hp.x,hp.y-sh.y)*180/Math.PI);
+  if(st==="up"&&k<150){st="dn";mn=k;mx=t}
+  if(st==="dn"){mn=Math.min(mn,k);mx=Math.max(mx,t);if(k>160){st="up";rep(Math.round(Math.max(0,100-(mn<=100?0:Math.min(40,(mn-100)*1.5))-(mx<=45?0:Math.min(50,(mx-45)*2)))),(mn>115?"baja más, busca el muslo paralelo.":"")+(mx>45?" Mantén el pecho arriba.":""))}}
+  return{c:st==="dn"&&t>60?"r":null}}
+ if(ex==="pu"){const e2=ang(sh,el,wr),b=ang(sh,hp,an);
+  if(st==="up"&&e2<130){st="dn";mn=e2;mx=b}
+  if(st==="dn"){mn=Math.min(mn,e2);mx=Math.min(mx,b);if(e2>155){st="up";rep(Math.round(Math.max(0,100-(mn<=90?0:Math.min(40,(mn-90)*1.5))-(mx>=165?0:Math.min(50,(165-mx)*2)))),(mn>100?"baja más el pecho.":"")+(mx<165?" Mantén el cuerpo recto, sin hundir la cadera.":""))}}
+  return{c:null}}
+ const b=ang(sh,hp,an);
+ if(Date.now()-lastT>1000){lastT=Date.now();rep(b>=165?96:b>=150?72:b>=135?55:35,"")}
+ return{c:b>=165?"g":b>=150?"y":b>=135?"o":"r",msg:b>=165?"Excelente: cuerpo recto.":b>=150?"Casi: aprieta el abdomen y alinea la cadera.":"Cadera caída o muy alta: alinea hombros, cadera y tobillos."}
+}
+function show(P,r,W,H){const s=$("sk");s.setAttribute("viewBox","0 0 "+W+" "+H);s.parentElement.style.aspectRatio=W+"/"+H;
+ const c=CH[r.c||(lastS!=null?lv(lastS):"g")],X=p=>W-p.x,C=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+ s.innerHTML=C.map(([a,b])=>`<line x1="${X(P[a])}" y1="${P[a].y}" x2="${X(P[b])}" y2="${P[b].y}" stroke="${c}" stroke-width="${W/90}" stroke-linecap="round"/>`).join("")+[11,12,13,14,15,16,23,24,25,26,27,28].map(i=>`<circle cx="${X(P[i])}" cy="${P[i].y}" r="${W/80}" fill="#050912" stroke="${c}" stroke-width="${W/200}"/>`).join("");
+ if(r.msg){$("fbk").textContent=r.msg;$("fbk").style.color=c}}
+async function startPose(v){
+ const B="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14",M=await import(B+"/vision_bundle.mjs"),f=await M.FilesetResolver.forVisionTasks(B+"/wasm");
+ const mk=d=>M.PoseLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:d},runningMode:"VIDEO",numPoses:1});
+ try{pl=await mk("GPU")}catch(e){pl=await mk("CPU")}
+ let lt=-1;const run=()=>{if(!live)return;if(v.currentTime!==lt&&v.videoWidth){lt=v.currentTime;const W=v.videoWidth,H=v.videoHeight,L=pl.detectForVideo(v,performance.now()).landmarks[0];if(L){const P=L.map(p=>({x:p.x*W,y:p.y*H})),q=i=>L[i].visibility||0;show(P,pose(P,{L:(q(11)+q(23)+q(25)+q(27))/4,R:(q(12)+q(24)+q(26)+q(28))/4}),W,H)}}requestAnimationFrame(run)};run()}
+const API="/.netlify/functions/home",HD={"Content-Type":"application/json"},esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let eq=[],fbh=[],curRt="",lvl="";
+try{eq=JSON.parse(localStorage.getItem("peq")||"[]");fbh=JSON.parse(localStorage.getItem("pfb")||"[]")}catch(e){}
+const svE=()=>{try{localStorage.setItem("peq",JSON.stringify(eq))}catch(e){}};
+function eqR(){$("eql").innerHTML=eq.map((x,i)=>`<button class="chip" data-i="${i}" aria-label="Quitar ${esc(x)}">${esc(x)} ✕</button>`).join("")||'<span class="mut">Aún no hay equipos. Si no tienes nada, armamos una rutina con tu peso corporal.</span>'}
+$("eql").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;eq.splice(+b.dataset.i,1);svE();eqR()});
+$("eqa").onclick=()=>{const v=$("eqt").value.trim().slice(0,80);if(v&&!eq.includes(v)){eq.push(v);svE();eqR()}$("eqt").value=""};
+$("eqb").onclick=()=>$("eqf").click();
+$("eqf").onchange=async e=>{let bad=false;$("eqm").textContent="Analizando equipos…";for(const f of e.target.files){try{const r=await fetch(API,{method:"POST",headers:HD,body:JSON.stringify({kind:"equipment",image:await toB64(f)})});if(!r.ok)throw 0;const j=await r.json();(j.items||[]).forEach(x=>{const n=x.name+(x.detail?" ("+x.detail+")":"");if(!eq.includes(n))eq.push(n)})}catch(er){bad=true}}svE();eqR();e.target.value="";$("eqm").textContent=bad?"No se pudo analizar alguna foto. Agrega el equipo a mano.":"Revisa la lista y corrige si hace falta, por ejemplo los kilos de cada pesa."};
+$("gen").onclick=async()=>{const b=$("rt");b.style.display="block";b.textContent="Armando tu rutina…";const t=document.querySelector("#times .chip.on");
+ const p={sexo:$("sex").value,peso_kg:+$("w").value,estatura_cm:+$("h").value,edad:+$("a").value,objetivo:$("goal").value,meta_kg:+$("kg").value,plazo_meses:+$("mo").value,dificultad:$("dif").value,dias_semana:+$("dy").value};
+ try{const r=await fetch(API,{method:"POST",headers:HD,body:JSON.stringify({kind:"routine",profile:p,equipment:eq,minutes:+(t?t.dataset.t:60),history:fbh.slice(-3)})});if(!r.ok)throw 0;const j=await r.json();curRt=j.title||"Rutina de hoy";
+ b.innerHTML=`<b>${esc(j.title)}</b><div class="mut" style="margin:4px 0 8px">${esc(j.note)}</div><div class="mut">Calentamiento: ${(j.warmup||[]).map(esc).join(", ")}</div><ol>`+(j.exercises||[]).map(x=>`<li><b>${esc(x.name)}</b> <span class="mut">${esc(x.sets)} × ${esc(x.reps)}, descanso ${esc(x.rest_seconds)} s</span><div class="mut">${esc(x.tip)}</div></li>`).join("")+`</ol><div class="mut">Vuelta a la calma: ${(j.cooldown||[]).map(esc).join(", ")}</div>`;$("fbx").style.display="block"}catch(er){b.textContent="No se pudo crear la rutina. Revisa que la función y la clave estén configuradas."}};
+$("fbc").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;lvl=b.dataset.l;document.querySelectorAll("#fbc .chip").forEach(x=>x.classList.toggle("on",x===b))});
+$("fbs").onclick=()=>{const tx=$("fbt").value.trim();if(!lvl&&!tx){$("fbm").textContent="Elige cómo te sentiste o escribe un comentario.";return}
+ fbh.push({fecha:new Date().toISOString().slice(0,10),rutina:curRt,nivel:lvl,comentario:tx.slice(0,300)});fbh=fbh.slice(-10);try{localStorage.setItem("pfb",JSON.stringify(fbh))}catch(e){}
+ const riesgo=lvl==="dolor"||/dolor|se rompi|desgarr|punz|lesi|mare|pecho/i.test(tx);
+ $("fbm").textContent=riesgo?"Gracias por contarlo. Descansa esa zona. Si el dolor es fuerte, punzante o no pasa, consulta a un médico o kinesiólogo. Tu próxima rutina será más suave.":"Comentario guardado. Tu próxima rutina se ajusta a lo que contaste.";$("fbt").value=""};
+eqR();
+routine(90);renderDay();renderFood();plan();calR();
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)requestAnimationFrame(loop);else draw(1);
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+FITNESS IA - versión de prueba
+
+QUÉ INCLUYE
+- index.html: la app (perfil, comida, cámara con esqueleto, calendario de progreso).
+- netlify/functions/analyze-food.js: reconoce la comida de la foto con IA.
+- netlify/functions/home.js: entrenamiento en casa (reconoce equipos y arma la rutina según tus comentarios).
+- netlify.toml: configuración de Netlify.
+
+PASO 1: PROBAR SOLO LA CÁMARA (2 minutos)
+1. En Netlify, arrastra esta carpeta a "Deploy manually" (Netlify Drop).
+2. Abre el enlace https desde tu celular, entra a Entrenar y toca Activar cámara.
+   Apoya el celular de lado, con todo tu cuerpo a la vista. La comida mostrará un ejemplo.
+
+PASO 2: ACTIVAR LA COMIDA CON IA
+1. Crea una clave en la consola de Anthropic (console.anthropic.com) y fija un límite de gasto mensual.
+2. Sube esta carpeta a un repositorio de GitHub y conéctalo a Netlify (o usa Netlify CLI), para que la función se despliegue.
+3. En Netlify: Site configuration > Environment variables. Agrega ANTHROPIC_API_KEY con tu clave.
+   Opcional: CLAUDE_MODEL (por ejemplo claude-haiku-5-5 para gastar menos).
+4. Vuelve a desplegar y prueba la foto de comida.
+
+IMPORTANTE
+- Cualquiera con el enlace puede usar tu función y gastar tu saldo. No compartas el enlace y deja un límite de gasto bajo.
+- El video de la cámara se procesa en tu celular y no se sube. La foto de la comida sí se envía a la API.
+- La detección de postura es una primera versión. Prueba con buena luz y ajusta los umbrales según los resultados.
